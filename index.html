@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resin Creations by Akmal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body { margin:0; font-family:Inter; background:#f6f6f6; }
+
+nav {
+  display:flex; justify-content:space-between;
+  padding:15px 25px; background:white;
+  position:sticky; top:0;
+}
+
+.hero {
+  background:linear-gradient(135deg,#111,#333);
+  color:white; padding:70px 20px;
+  text-align:center;
+}
+
+.container { max-width:1100px; margin:auto; padding:20px; }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+button {
+  width:100%;
+  padding:10px;
+  background:#111;
+  color:white;
+  border:none;
+  border-radius:8px;
+}
+
+.cart {
+  position:fixed;
+  right:0;
+  top:0;
+  width:350px;
+  height:100%;
+  background:white;
+  box-shadow:-10px 0 20px rgba(0,0,0,0.2);
+  padding:20px;
+  display:none;
+}
+
+.cart.open { display:block; }
+
+.badge {
+  background:#ff4d6d;
+  color:white;
+  padding:3px 8px;
+  border-radius:20px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <strong>Resin Creations by Akmal</strong>
+  <button onclick="toggleCart()">Cart <span id="count" class="badge">0</span></button>
+</nav>
+
+<section class="hero">
+  <h1>Premium Handmade Resin Store</h1>
+  <p>Custom gifts made to order in Trinidad & Tobago</p>
+</section>
+
+<div class="container">
+  <h2>Products</h2>
+  <div class="grid" id="products"></div>
+</div>
+
+<!-- CART -->
+<div class="cart" id="cart">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+
+  <h3>Total: $<span id="total">0</span></h3>
+
+  <button onclick="checkout()">Checkout via WhatsApp</button>
+</div>
+
+<script>
+let cart = [];
+
+async function loadProducts(){
+  // In PRO version, this comes from Supabase
+  const products = [
+    {name:"Keychain", price:15},
+    {name:"Bookmark", price:20},
+    {name:"Mug", price:45},
+    {name:"Plaque", price:80},
+    {name:"T-Shirt", price:60}
+  ];
+
+  const container = document.getElementById("products");
+
+  products.forEach(p => {
+    container.innerHTML += `
+      <div class="card">
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <button onclick="add('${p.name}',${p.price})">Add</button>
+      </div>
+    `;
+  });
+}
+
+function add(name, price){
+  cart.push({name, price});
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("count").innerText = cart.length;
+
+  let total = 0;
+  let html = "";
+
+  cart.forEach(i => {
+    total += i.price;
+    html += `<p>${i.name} - $${i.price}</p>`;
+  });
+
+  document.getElementById("cartItems").innerHTML = html;
+  document.getElementById("total").innerText = total;
+}
+
+function toggleCart(){
+  document.getElementById("cart").classList.toggle("open");
+}
+
+function checkout(){
+  let msg = "New Order:%0A%0A";
+  let total = 0;
+
+  cart.forEach(i => {
+    msg += `- ${i.name} ($${i.price})%0A`;
+    total += i.price;
+  });
+
+  msg += `%0ATotal: $${total}`;
+
+  window.open("https://wa.me/18687450119?text=" + msg);
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
